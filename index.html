@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keuangan Muthi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd9e7">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:600 16px system-ui,sans-serif;background:#ffeef5;color:#6b4a5a;text-align:center;padding:24px;box-sizing:border-box}</style>
+</head>
+<body>
+<div id="m">Memuat… 🌷</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbz4nm9hFf6OcpG4W8k1FhNWsoncxa1cND3LxnWebIa08YrZvCHgtT9ejy2urAVBkdR5qg/exec";
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let k = null;
+try {
+  const h = location.hash.match(/k=([\w-]+)/);
+  if (h) { localStorage.setItem("km-k", h[1]); history.replaceState(null, "", location.pathname); }
+  k = localStorage.getItem("km-k");
+} catch (e) {}
+const m = document.getElementById("m");
+if (!k) {
+  m.textContent = "Buka link khusus dari Claude sekali dulu, ya.";
+} else {
+  fetch(API, {method: "POST", body: JSON.stringify({k, fn: "app"})})
+    .then(r => r.json())
+    .then(j => {
+      if (!j.ok) throw new Error(j.e);
+      const inj = '<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffd9e7"><link rel="icon" href="icon-192.png"><script>window.__API=' + JSON.stringify({url: API, k}) + '<\/script>';
+      const html = j.r.replace("<head>", "<head>" + inj);
+      document.open(); document.write(html); document.close();
+    })
+    .catch(e => { m.textContent = "Gagal memuat (" + e.message + "). Cek internet lalu buka lagi."; });
+}
+</script>
+</body>
+</html>
